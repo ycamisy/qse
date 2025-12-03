@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="cadHotel.css">
+    <title>Cadastro de Hotéis e Quartos</title>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo-section">
+                <h1>Cadastro de Hotéis e Quartos</h1>
+            </div>
+            <a href="http://localhost/dashboard/SkyMilles/adm.html"><img class="logo-img"
+                src="https://i.postimg.cc/nLnYq7Fp/logo-Sky-Milles.png" alt="Logo SkyMilles"></a>
+        </div>
+
+        <form id="hotelForm">
+            <div class="form-grid">
+                <div class="form-group full-width">
+                    <label for="nomeHotel">Nome do Hotel</label>
+                    <input type="text" id="nomeHotel" placeholder="Ex: Hotel Paradise Resort" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="categoria">Categoria</label>
+                    <select id="categoria" required>
+                        <option value="">Selecione...</option>
+                        <option value="5 Estrelas">⭐⭐⭐⭐⭐ 5 Estrelas</option>
+                        <option value="4 Estrelas">⭐⭐⭐⭐ 4 Estrelas</option>
+                        <option value="3 Estrelas">⭐⭐⭐ 3 Estrelas</option>
+                        <option value="2 Estrelas">⭐⭐ 2 Estrelas</option>
+                        <option value="Pousada">🏡 Pousada</option>
+                        <option value="Resort">🏝️ Resort</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="cidade">Cidade</label>
+                    <select id="cidade" required>
+                        <option value="">Selecione...</option>
+                        <option value="São Paulo/BR">São Paulo, Brasil</option>
+                        <option value="Rio de Janeiro/BR">Rio de Janeiro, Brasil</option>
+                        <option value="Brasília/BR">Brasília, Brasil</option>
+                        <option value="Salvador/BR">Salvador, Brasil</option>
+                        <option value="Belo Horizonte/BR">Belo Horizonte, Brasil</option>
+                        <option value="Florianópolis/BR">Florianópolis, Brasil</option>
+                        <option value="Porto Seguro/BR">Porto Seguro, Brasil</option>
+                        <option value="Gramado/BR">Gramado, Brasil</option>
+                        <option value="Nova York/EUA">Nova York, EUA</option>
+                        <option value="Miami/EUA">Miami, EUA</option>
+                        <option value="Orlando/EUA">Orlando, EUA</option>
+                        <option value="Paris/FR">Paris, França</option>
+                        <option value="Londres/UK">Londres, Reino Unido</option>
+                        <option value="Dubai/UAE">Dubai, Emirados Árabes</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="endereco">Endereço</label>
+                    <input type="text" id="endereco" placeholder="Ex: Av. Paulista, 1000" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="tipoQuarto">Tipo de Quarto</label>
+                    <select id="tipoQuarto" required>
+                        <option value="">Selecione...</option>
+                        <option value="Standard">Standard</option>
+                        <option value="Luxo">Luxo</option>
+                        <option value="Suíte">Suíte</option>
+                        <option value="Suíte Master">Suíte Master</option>
+                        <option value="Presidencial">Presidencial</option>
+                        <option value="Familiar">Familiar</option>
+                        <option value="Single">Single</option>
+                        <option value="Double">Double</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="numeroQuarto">Número do Quarto</label>
+                    <input type="text" id="numeroQuarto" placeholder="Ex: 501" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="capacidade">Capacidade de Hóspedes</label>
+                    <input type="number" id="capacidade" placeholder="Ex: 2" min="1" max="10" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="valorDiaria">Valor da Diária</label>
+                    <input type="text" id="valorDiaria" placeholder="R$ 0,00" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="disponibilidade">Disponibilidade</label>
+                    <select id="disponibilidade" required>
+                        <option value="">Selecione...</option>
+                        <option value="Disponível">✅ Disponível</option>
+                        <option value="Ocupado">❌ Ocupado</option>
+                        <option value="Reservado">📅 Reservado</option>
+                        <option value="Manutenção">🔧 Manutenção</option>
+                        <option value="Limpeza">🧹 Limpeza</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="dataCheckIn">Data Check-in</label>
+                    <input type="date" id="dataCheckIn">
+                </div>
+
+                <div class="form-group">
+                    <label for="dataCheckOut">Data Check-out</label>
+                    <input type="date" id="dataCheckOut">
+                </div>
+
+                <div class="form-group">
+                    <label for="cafeManha">Café da Manhã</label>
+                    <select id="cafeManha" required>
+                        <option value="">Selecione...</option>
+                        <option value="Incluso">Incluso</option>
+                        <option value="Não Incluso">Não Incluso</option>
+                        <option value="Opcional">Opcional (+R$ 50)</option>
+                    </select>
+                </div>
+
+                <div class="form-group span-3">
+                    <label>Comodidades do Quarto</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="arCondicionado" name="comodidades">
+                            <label for="arCondicionado">❄️ Ar-condicionado</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="wifi" name="comodidades">
+                            <label for="wifi">📶 Wi-Fi</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="tv" name="comodidades">
+                            <label for="tv">📺 TV</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="minibar" name="comodidades">
+                            <label for="minibar">🍷 Minibar</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="cofre" name="comodidades">
+                            <label for="cofre">🔒 Cofre</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="varanda" name="comodidades">
+                            <label for="varanda">🌅 Varanda</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="banheira" name="comodidades">
+                            <label for="banheira">🛁 Banheira</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="servicoQuarto" name="comodidades">
+                            <label for="servicoQuarto">🍽️ Serviço de Quarto</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group span-3">
+                    <label for="observacoes">Observações</label>
+                    <textarea id="observacoes" placeholder="Informações adicionais sobre o quarto ou hotel..."></textarea>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button type="button" class="btn-cancelar" onclick="cancelar()">Cancelar</button>
+                <button type="submit" class="btn-salvar">Salvar</button>
+                <button type="button" class="btn-visualizar" onclick="location.href='visuHotel.html'">Visualizar Hotéis</button>
+            </div>
+        </form>
+    </div>
+
+    <script src="cadHotel.js"></script>
+</body>
+</html>

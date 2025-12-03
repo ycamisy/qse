@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualizar e Editar Hotéis</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2c5364 0%, #203a43 50%, #0f2027 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(44, 83, 100, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            gap: 20px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex: 1;
+        }
+
+        .logo-img {
+            height: 70px;
+            width: auto;
+            object-fit: contain;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+
+        .logo-img:hover {
+            transform: scale(1.05);
+            filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.4));
+        }
+
+        h1 {
+            color: white;
+            font-size: 2em;
+            text-align: center;
+            margin: 0;
+            flex: 1;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(-3px);
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: white;
+        }
+
+        .btn-refresh {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+        }
+
+        .btn-export {
+            background: linear-gradient(135deg, #27ae60, #229954);
+        }
+
+        .btn-novo {
+            background: linear-gradient(135deg, #9b59b6, #8e44ad);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-group label {
+            color: white;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 25px;
+            background: rgba(255, 255, 255, 0.9);
+            font-size: 16px;
+            outline: none;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .stat-card p {
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #8B4513, #654321);
+        }
+
+        th {
+            padding: 18px;
+            text-align: left;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+
+        td {
+            padding: 15px 18px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        tbody tr {
+            transition: all 0.3s;
+        }
+
+        tbody tr:hover {
+            background: rgba(255, 152, 0, 0.1);
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .status-disponivel { background: #d4edda; color: #155724; }
+        .status-ocupado { background: #f8d7da; color: #721c24; }
+        .status-reservado { background: #d1ecf1; color: #0c5460; }
+        .status-manutencao { background: #fff3cd; color: #856404; }
+        .status-limpeza { background: #e2e3e5; color: #383d41; }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            font-size: 12px;
+        }
+
+        .btn-edit {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .btn-delete {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: white;
+            font-size: 20px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: white;
+        }
+
+        .empty-state h2 {
+            font-size: 2em;
+            margin-bottom: 20px;
+        }
+
+        .empty-state p {
+            font-size: 1.2em;
+            opacity: 0.8;
+        }
+
+        .message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 20px 30px;
+            border-radius: 10px;
+            color: white;
+            font-weight: bold;
+            animation: slideIn 0.5s;
+            z-index: 1000;
+        }
+
+        .message.success {
+            background: linear-gradient(135deg, #27ae60, #229954);
+        }
+
+        .message.error {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Modal de Edição */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: rgba(139, 69, 19, 0.98);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .modal-header h2 {
+            color: white;
+            font-size: 1.8em;
+        }
+
+        .close-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            font-size: 30px;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: rotate(90deg);
+        }
+
+        .modal-form {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .modal-form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-form-group.full-width {
+            grid-column: span 2;
+        }
+
+        .modal-form-group label {
+            color: white;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .modal-form-group input,
+        .modal-form-group select,
+        .modal-form-group textarea {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 25px;
+            background: rgba(255, 255, 255, 0.9);
+            font-size: 16px;
+            outline: none;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .modal-form-group textarea {
+            border-radius: 15px;
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .modal-buttons {
+            grid-column: span 2;
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .modal-buttons button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-cancel {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+            color: white;
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, #27ae60, #229954);
+            color: white;
+        }
+
+        .modal-buttons button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+            }
+
+            .modal-form {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-form-group.full-width {
+                grid-column: span 1;
+            }
+
+            .table-container {
+                font-size: 14px;
+            }
+
+            th, td {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-left">
+                <a href="http://localhost/dashboard/SkyMilles/adm.html"><img class="logo-img"
+                src="https://i.postimg.cc/nLnYq7Fp/logo-Sky-Milles.png" alt="Logo SkyMilles"></a>
+                <h1>Gerenciar Hotéis e Quartos</h1>
+            </div>
+            <div class="header-actions">
+                <button class="back-btn" onclick="window.location.href='cadHotel.html'">← Voltar</button>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-refresh" onclick="carregarQuartos()">🔄 Atualizar</button>
+            <button class="btn btn-export" onclick="exportarQuartos()">📥 Exportar</button>
+            <button class="btn btn-novo" onclick="window.location.href='cadHotel.html'">➕ Novo Quarto</button>
+        </div>
+
+        <div class="filters">
+            <div class="filter-group">
+                <label>Filtrar por Disponibilidade</label>
+                <select id="filtroDisponibilidade" onchange="filtrarPorDisponibilidade()">
+                    <option value="">Todos</option>
+                    <option value="Disponível">Disponível</option>
+                    <option value="Ocupado">Ocupado</option>
+                    <option value="Reservado">Reservado</option>
+                    <option value="Manutenção">Manutenção</option>
+                    <option value="Limpeza">Limpeza</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Filtrar por Cidade</label>
+                <select id="filtroCidade" onchange="filtrarPorCidade()">
+                    <option value="">Todas</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Filtrar por Categoria</label>
+                <select id="filtroCategoria" onchange="filtrarPorCategoria()">
+                    <option value="">Todas</option>
+                    <option value="5 Estrelas">5 Estrelas</option>
+                    <option value="4 Estrelas">4 Estrelas</option>
+                    <option value="3 Estrelas">3 Estrelas</option>
+                    <option value="2 Estrelas">2 Estrelas</option>
+                    <option value="Pousada">Pousada</option>
+                    <option value="Resort">Resort</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Buscar por Hotel</label>
+                <input type="text" id="buscarHotel" placeholder="Nome do hotel..." oninput="buscarPorHotel()">
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <h3>Total de Quartos</h3>
+                <p id="totalQuartos">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>Disponíveis</h3>
+                <p id="quartosDisponiveis">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>Ocupados</h3>
+                <p id="quartosOcupados">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>Total de Hotéis</h3>
+                <p id="totalHoteis">0</p>
+            </div>
+        </div>
+
+        <div id="loading" class="loading">
+            <p>⏳ Carregando quartos...</p>
+        </div>
+
+        <div id="emptyState" class="empty-state" style="display: none;">
+            <h2>🏨 Nenhum quarto cadastrado</h2>
+            <p>Clique em "Novo Quarto" para começar</p>
+        </div>
+
+        <div class="table-container" id="tableContainer" style="display: none;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Quarto</th>
+                        <th>Hotel</th>
+                        <th>Cidade</th>
+                        <th>Tipo</th>
+                        <th>Categoria</th>
+                        <th>Capacidade</th>
+                        <th>Valor Diária</th>
+                        <th>Disponibilidade</th>
+                        <th>Check-in</th>
+                        <th>Check-out</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="quartosBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal de Edição -->
+    <div id="modalEdicao" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>✏️ Editar Quarto</h2>
+                <button class="close-btn" onclick="fecharModal()">×</button>
+            </div>
+            <form id="formEdicao" class="modal-form">
+                <input type="hidden" id="edit_id">
+                
+                <div class="modal-form-group full-width">
+                    <label>Nome do Hotel</label>
+                    <input type="text" id="edit_nomeHotel" required>
+                </div>
+
+                <div class="modal-form-group">
+                    <label>Categoria</label>
+                    <select id="edit_categoria" required>
+                        <option value="5 Estrelas">5 Estrelas</option>
+                        <option value="4 Estrelas">4 Estrelas</option>
+                        <option value="3 Estrelas">3 Estrelas</option>
+                        <option value="2 Estrelas">2 Estrelas</option>
+                        <option value="Pousada">Pousada</option>
+                        <option value="Resort">Resort</option>
+                    </select>
+                </div>
+
+                <div class="modal-form-group">
+                    <label>Cidade</label>
+                    <input type="text" id="edit_cidade" required>
+                </div>
+
+                <div class="modal-form-group">
+                    <label>Tipo de Quarto</label>
+                    <select id="edit_tipoQuarto" required>
+                        <option value="Standard">Standard</option>
+                        <option value="Luxo">Luxo</option>
+                        <option value="Suíte">Suíte</option>
+                        <option value="Suíte Master">Suíte Master</option>
+                        <option value="Presidencial">Presidencial</option>
+                        <option value="Familiar">Familiar</option>
+                        <option value="Single">Single</option>
+                        <option value="Double">Double</option>
+                    </select>
+                </div>
+
+                <div class="modal-form-group">
+                    <label>Número do Quarto</label>
+                    <input type="text" id="edit_numeroQuarto" required>
+                </div>
+
+                <div class="modal-form-group">
+                    <label>Capacidade</label>
+                    <input type="number" id="edit_capacidade" required>
+                </div>
+
+                <div class="modal-form-group">
+                    <label>Valor Diária</label>
+                    <input type="text" id="edit_valorDiaria" required>
+                </div>
+
+                <div class="modal-form-group">
+                    <label>Disponibilidade</label>
+                    <select id="edit_disponibilidade" required>
+                        <option value="Disponível">Disponível</option>
+                        <option value="Ocupado">Ocupado</option>
+                        <option value="Reservado">Reservado</option>
+                        <option value="Manutenção">Manutenção</option>
+                        <option value="Limpeza">Limpeza</option>
+                    </select>
+                </div>
+
+                <div class="modal-form-group">
+                    <label>Check-in</label>
+                    <input type="date" id="edit_dataCheckIn">
+                </div>
+
+                <div class="modal-form-group">
+                    <label>Check-out</label>
+                    <input type="date" id="edit_dataCheckOut">
+                </div>
+
+                <div class="modal-form-group">
+                    <label>Café da Manhã</label>
+                    <select id="edit_cafeManha" required>
+                        <option value="Incluso">Incluso</option>
+                        <option value="Não Incluso">Não Incluso</option>
+                        <option value="Opcional">Opcional</option>
+                    </select>
+                </div>
+
+                <div class="modal-form-group full-width">
+                    <label>Endereço</label>
+                    <input type="text" id="edit_endereco" required>
+                </div>
+
+                <div class="modal-form-group full-width">
+                    <label>Comodidades</label>
+                    <input type="text" id="edit_comodidades">
+                </div>
+
+                <div class="modal-form-group full-width">
+                    <label>Observações</label>
+                    <textarea id="edit_observacoes"></textarea>
+                </div>
+
+                <div class="modal-buttons">
+                    <button type="button" class="btn-cancel" onclick="fecharModal()">Cancelar</button>
+                    <button type="submit" class="btn-save">Salvar Alterações</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost/dashboard/SkyMilles/api.php';
+        let todosQuartos = [];
+
+        // Carregar quartos ao iniciar
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('%c🏨 Sistema de Visualização Iniciado!', 'background: #8B4513; color: white; font-size: 16px; padding: 10px;');
+            carregarQuartos();
+        });
+
+        async function carregarQuartos() {
+            try {
+                document.getElementById('loading').style.display = 'block';
+                document.getElementById('tableContainer').style.display = 'none';
+                document.getElementById('emptyState').style.display = 'none';
+
+                const response = await fetch(`${API_URL}?action=listar&resource=hoteis`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const result = await response.json();
+                
+                if (result.success && result.data) {
+                    todosQuartos = result.data;
+                    exibirQuartos(todosQuartos);
+                    atualizarEstatisticas(todosQuartos);
+                    preencherFiltros(todosQuartos);
+                    document.getElementById('tableContainer').style.display = 'block';
+                } else {
+                    document.getElementById('emptyState').style.display = 'block';
+                }
+
+                document.getElementById('loading').style.display = 'none';
+            } catch (error) {
+                console.error('Erro ao carregar quartos:', error);
+                showMessage('Erro ao carregar quartos!', 'error');
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('emptyState').style.display = 'block';
+            }
+        }
+
+        function exibirQuartos(quartos) {
+            const tbody = document.getElementById('quartosBody');
+            tbody.innerHTML = '';
+
+            quartos.forEach(quarto => {
+                const tr = document.createElement('tr');
+                const statusClass = `status-${quarto.disponibilidade.toLowerCase().replace(' ', '-').normalize('NFD').replace(/[\u0300-\u036f]/g, '')}`;
+                
+                tr.innerHTML = `
+                    <td><strong>${quarto.numeroQuarto}</strong></td>
+                    <td>${quarto.nomeHotel}</td>
+                    <td>${quarto.cidade}</td>
+                    <td>${quarto.tipoQuarto}</td>
+                    <td>${quarto.categoria}</td>
+                    <td>${quarto.capacidade} pessoa(s)</td>
+                    <td>${quarto.valorDiaria}</td>
+                    <td><span class="status-badge ${statusClass}">${quarto.disponibilidade}</span></td>
+                    <td>${quarto.dataCheckIn ? formatarData(quarto.dataCheckIn) : '-'}</td>
+                    <td>${quarto.dataCheckOut ? formatarData(quarto.dataCheckOut) : '-'}</td>
+                    <td class="actions">
+                        <button class="action-btn btn-edit" onclick='editarQuarto(${JSON.stringify(quarto)})'>✏️ Editar</button>
+                        <button class="action-btn btn-delete" onclick="deletarQuarto(${quarto.id})">🗑️ Deletar</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function atualizarEstatisticas(quartos) {
+            document.getElementById('totalQuartos').textContent = quartos.length;
+            document.getElementById('quartosDisponiveis').textContent = quartos.filter(q => q.disponibilidade === 'Disponível').length;
+            document.getElementById('quartosOcupados').textContent = quartos.filter(q => q.disponibilidade === 'Ocupado').length;
+            
+            const hoteis = [...new Set(quartos.map(q => q.nomeHotel))];
+            document.getElementById('totalHoteis').textContent = hoteis.length;
+        }
+
+        function preencherFiltros(quartos) {
+            const cidades = [...new Set(quartos.map(q => q.cidade))];
+            const selectCidade = document.getElementById('filtroCidade');
+            selectCidade.innerHTML = '<option value="">Todas</option>';
+            
+            cidades.forEach(cidade => {
+                const option = document.createElement('option');
+                option.value = cidade;
+                option.textContent = cidade;
+                selectCidade.appendChild(option);
+            });
+        }
+
+        function filtrarPorDisponibilidade() {
+            const disponibilidade = document.getElementById('filtroDisponibilidade').value;
+            if (disponibilidade === '') {
+                exibirQuartos(todosQuartos);
+            } else {
+                const filtrados = todosQuartos.filter(q => q.disponibilidade === disponibilidade);
+                exibirQuartos(filtrados);
+            }
+        }
+
+        function filtrarPorCidade() {
+            const cidade = document.getElementById('filtroCidade').value;
+            if (cidade === '') {
+                exibirQuartos(todosQuartos);
+            } else {
+                const filtrados = todosQuartos.filter(q => q.cidade === cidade);
+                exibirQuartos(filtrados);
+            }
+        }
+
+        function filtrarPorCategoria() {
+            const categoria = document.getElementById('filtroCategoria').value;
+            if (categoria === '') {
+                exibirQuartos(todosQuartos);
+            } else {
+                const filtrados = todosQuartos.filter(q => q.categoria === categoria);
+                exibirQuartos(filtrados);
+            }
+        }
+
+        function buscarPorHotel() {
+            const hotel = document.getElementById('buscarHotel').value.toLowerCase();
+            if (hotel === '') {
+                exibirQuartos(todosQuartos);
+            } else {
+                const filtrados = todosQuartos.filter(q => 
+                    q.nomeHotel.toLowerCase().includes(hotel)
+                );
+                exibirQuartos(filtrados);
+            }
+        }
+
+        function editarQuarto(quarto) {
+            document.getElementById('edit_id').value = quarto.id;
+            document.getElementById('edit_nomeHotel').value = quarto.nomeHotel;
+            document.getElementById('edit_categoria').value = quarto.categoria;
+            document.getElementById('edit_cidade').value = quarto.cidade;
+            document.getElementById('edit_tipoQuarto').value = quarto.tipoQuarto;
+            document.getElementById('edit_numeroQuarto').value = quarto.numeroQuarto;
+            document.getElementById('edit_capacidade').value = quarto.capacidade;
+            document.getElementById('edit_valorDiaria').value = quarto.valorDiaria;
+            document.getElementById('edit_disponibilidade').value = quarto.disponibilidade;
+            document.getElementById('edit_dataCheckIn').value = quarto.dataCheckIn || '';
+            document.getElementById('edit_dataCheckOut').value = quarto.dataCheckOut || '';
+            document.getElementById('edit_cafeManha').value = quarto.cafeManha;
+            document.getElementById('edit_endereco').value = quarto.endereco;
+            document.getElementById('edit_comodidades').value = quarto.comodidades || '';
+            document.getElementById('edit_observacoes').value = quarto.observacoes || '';
+            
+            document.getElementById('modalEdicao').classList.add('active');
+        }
+
+        function fecharModal() {
+            document.getElementById('modalEdicao').classList.remove('active');
+            document.getElementById('formEdicao').reset();
+        }
+
+        document.getElementById('formEdicao').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const quartoAtualizado = {
+                id: document.getElementById('edit_id').value,
+                nomeHotel: document.getElementById('edit_nomeHotel').value,
+                categoria: document.getElementById('edit_categoria').value,
+                cidade: document.getElementById('edit_cidade').value,
+                endereco: document.getElementById('edit_endereco').value,
+                tipoQuarto: document.getElementById('edit_tipoQuarto').value,
+                numeroQuarto: document.getElementById('edit_numeroQuarto').value,
+                capacidade: document.getElementById('edit_capacidade').value,
+                valorDiaria: document.getElementById('edit_valorDiaria').value,
+                disponibilidade: document.getElementById('edit_disponibilidade').value,
+                dataCheckIn: document.getElementById('edit_dataCheckIn').value || null,
+                dataCheckOut: document.getElementById('edit_dataCheckOut').value || null,
+                cafeManha: document.getElementById('edit_cafeManha').value,
+                comodidades: document.getElementById('edit_comodidades').value,
+                observacoes: document.getElementById('edit_observacoes').value
+            };
+
+            try {
+                const response = await fetch(`${API_URL}?action=atualizar&resource=hoteis`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(quartoAtualizado)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showMessage('Quarto atualizado com sucesso!', 'success');
+                    fecharModal();
+                    carregarQuartos();
+                } else {
+                    showMessage(result.message || 'Erro ao atualizar', 'error');
+                }
+            } catch (error) {
+                console.error('Erro:', error);
+                showMessage('Erro ao atualizar quarto!', 'error');
+            }
+        });
+
+        async function deletarQuarto(id) {
+            if (!confirm('Deseja realmente deletar este quarto?')) return;
+
+            try {
+                const response = await fetch(`${API_URL}?action=deletar&id=${id}&resource=hoteis`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    showMessage('Quarto deletado com sucesso!', 'success');
+                    carregarQuartos();
+                } else {
+                    showMessage(result.message, 'error');
+                }
+            } catch (error) {
+                console.error('Erro:', error);
+                showMessage('Erro ao deletar quarto!', 'error');
+            }
+        }
+
+        async function exportarQuartos() {
+            if (todosQuartos.length === 0) {
+                showMessage('Nenhum quarto para exportar!', 'error');
+                return;
+            }
+
+            const dataStr = JSON.stringify(todosQuartos, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `hoteis_${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            showMessage('Quartos exportados com sucesso!', 'success');
+        }
+
+        function formatarData(dataISO) {
+            if (!dataISO) return '-';
+            const data = new Date(dataISO);
+            return data.toLocaleDateString('pt-BR');
+        }
+
+        function showMessage(text, type) {
+            const existing = document.querySelector('.message');
+            if (existing) existing.remove();
+
+            const message = document.createElement('div');
+            message.className = `message ${type}`;
+            message.textContent = text;
+            document.body.appendChild(message);
+
+            setTimeout(() => message.remove(), 3000);
+        }
+
+        // Fechar modal ao clicar fora
+        document.getElementById('modalEdicao').addEventListener('click', function(e) {
+            if (e.target === this) {
+                fecharModal();
+            }
+        });
+
+        // Fechar modal com tecla ESC
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                fecharModal();
+            }
+        });
+    </script>
+</body>
+</html>
